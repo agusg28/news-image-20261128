@@ -48,6 +48,14 @@ Six-section structure, 36 stories, 11 regions, timeline, map and El Niño
 waves all preserved; no competitor artwork or layout copied (the make.fun
 bounty page's text version exposes no ranked entry images to compare).
 
+FINAL POLISH (29 Nov): strip label clarified to KUNAR STUDENTS KILLED · AP;
+Myanmar deck reordered so the school figure leads (School ≥30 dead (26 Nov);
+wedding ~20) — measured to still fit 3 lines; Macy's balloon given a shine
+highlight, gore seams and a knot so it reads as a balloon, not a saucer;
+map pins 5 (Ukraine) and 12 (Florida) nudged so NO two pins are closer than
+12 px (measured); WORLD WIRE gained a light vertical divider between its
+columns. No numbers changed; no facts invented.
+
 ## Build
 
 `render.py` (Pillow, build-time only) draws `entry.png` deterministically:
