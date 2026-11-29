@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""Render the make.fun news-image-20261128 entry: a flat-vector newspaper
+front page summing up Saturday 28 November 2026 in one 1024x1024 PNG.
+
+Written fresh in-session for this entry. Deterministic: no randomness,
+no timestamps, no network. Run:  python3 render.py   -> writes entry.png
+beside this script.
+"""
+import hashlib
+import math
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1024, 1024
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
+
+PAPER = (247, 242, 231)   # ivory newsprint
+INK = (20, 38, 74)        # navy
+RED = (179, 39, 30)
+GOLD = (201, 162, 39)
+TEAL = (30, 122, 110)
+SKY = (127, 179, 213)
+SAND = (232, 220, 195)
+WHITE = (255, 255, 255)
+BLACK = (26, 26, 26)
+GREEN = (46, 125, 50)
+ORANGE = (217, 108, 44)
+CARD = (255, 255, 255)
+MAPLAND = (207, 224, 212)
+
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+FB = os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")
+FR = os.path.join(FONT_DIR, "DejaVuSans.ttf")
+for _f in (FB, FR):
+    if not os.path.exists(_f):
+        raise SystemExit("missing font: " + _f)
+
+
+def font(size, bold=False):
+    return ImageFont.truetype(FB if bold else FR, size)
+
+
+def text_w(draw, s, f):
+    return draw.textlength(s, font=f)
+
+
+def wrap(draw, s, f, width):
+    """Greedy word wrap; returns list of lines fitting width."""
+    lines, cur = [], ""
+    for word in s.split(" "):
+        trial = (cur + " " + word).strip()
+        if text_w(draw, trial, f) <= width or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def draw_wrapped(draw, x, y, s, f, width, fill=INK, lh=None, max_lines=None):
+    lines = wrap(draw, s, f, width)
+    if max_lines is not None:
+        lines = lines[:max_lines]
+    if lh is None:
+        lh = f.size + 2
+    for i, ln in enumerate(lines):
+        draw.text((x, y + i * lh), ln, font=f, fill=fill)
+    return y + len(lines) * lh
+
+
+def starburst(draw, cx, cy, r1, r2, n, fill):
+    pts = []
+    for i in range(2 * n):
+        r = r1 if i % 2 == 0 else r2
+        a = math.pi * i / n - math.pi / 2
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    draw.polygon(pts, fill=fill)
+
+
+# ---------------------------------------------------------------- illustrations
+# Each takes (draw, x, y, w, h) and paints a flat-vector scene in the box.
+
+def illo_kunar(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(242, 216, 167))
+    d.rectangle([x, y + h - 18, x + w, y + h], fill=(120, 90, 60))
+    # school building
+    bx, by, bw, bh = x + w * 0.08, y + h * 0.28, w * 0.52, h * 0.55
+    d.rectangle([bx, by, bx + bw, by + bh], fill=INK)
+    d.polygon([(bx - 4, by), (bx + bw / 2, by - 14), (bx + bw + 4, by)], fill=RED)
+    for i in range(3):
+        d.rectangle([bx + 8 + i * 22, by + 12, bx + 20 + i * 22, by + 26], fill=(255, 214, 90))
+    d.rectangle([bx + bw / 2 - 8, by + bh - 18, bx + bw / 2 + 8, by + bh], fill=(255, 214, 90))
+    # blast burst
+    starburst(d, x + w * 0.82, y + h * 0.32, 26, 12, 8, (255, 200, 40))
+    starburst(d, x + w * 0.82, y + h * 0.32, 14, 6, 8, RED)
+    d.ellipse([x + w * 0.78, y + h * 0.26, x + w * 0.86, y + h * 0.38], fill=WHITE)
+
+
+def illo_myanmar(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(232, 180, 184))
+    # wedding pavilion
+    px, py, pw = x + w * 0.12, y + h * 0.42, w * 0.55
+    d.polygon([(px - 6, py), (px + pw / 2, py - 20), (px + pw + 6, py)], fill=GOLD)
+    for i in range(4):
+        d.rectangle([px + 4 + i * (pw / 4), py, px + 12 + i * (pw / 4), py + h * 0.4], fill=INK)
+    d.rectangle([px, py + h * 0.4, px + pw, py + h * 0.44], fill=INK)
+    # plane silhouette
+    cx, cy = x + w * 0.78, y + h * 0.22
+    d.polygon([(cx - 26, cy), (cx + 26, cy - 4), (cx + 30, cy), (cx + 26, cy + 4),
+               (cx - 26, cy + 2)], fill=(60, 60, 60))
+    d.polygon([(cx - 4, cy - 2), (cx + 2, cy - 14), (cx + 8, cy - 2)], fill=(60, 60, 60))
+    d.polygon([(cx - 4, cy + 2), (cx + 2, cy + 12), (cx + 8, cy + 2)], fill=(60, 60, 60))
+    # smoke dots
+    for i, r in enumerate((4, 6, 8)):
+        d.ellipse([x + w * 0.55 + i * 14, y + h * 0.55 + i * 6,
+                   x + w * 0.55 + i * 14 + r * 2, y + h * 0.55 + i * 6 + r * 2],
+                  fill=(120, 120, 120))
+
+
+def illo_election(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(221, 232, 245))
+    # ballot box
+    bx, by, bw, bh = x + w * 0.30, y + h * 0.38, w * 0.40, h * 0.45
+    d.rectangle([bx, by, bx + bw, by + bh], fill=INK)
+    d.rectangle([bx + bw * 0.3, by - 6, bx + bw * 0.7, by], fill=INK)
+    d.polygon([(bx + bw * 0.42, by - 26), (bx + bw * 0.58, by - 26),
+               (bx + bw * 0.52, by - 6), (bx + bw * 0.48, by - 6)], fill=WHITE)
+    d.text((bx + bw * 0.38, by + bh * 0.35), "✓", font=font(22, True), fill=GOLD)
+    # two flags
+    for i, col in enumerate((RED, TEAL)):
+        fx = x + w * 0.08 + i * w * 0.78
+        d.line([fx, y + h * 0.18, fx, y + h * 0.82], fill=INK, width=3)
+        d.polygon([(fx, y + h * 0.18), (fx + 26, y + h * 0.24), (fx, y + h * 0.32)], fill=col)
+
+
+def illo_gulf(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(30, 58, 95))
+    # city skyline
+    for i, bh in enumerate((18, 30, 24, 36, 20)):
+        bx = x + 4 + i * 14
+        d.rectangle([bx, y + h - 6 - bh, bx + 11, y + h - 6], fill=(12, 28, 52))
+    # interceptor streaks
+    d.line([x + w * 0.55, y + h - 8, x + w * 0.80, y + h * 0.18], fill=GOLD, width=3)
+    d.line([x + w * 0.40, y + h - 8, x + w * 0.62, y + h * 0.30], fill=WHITE, width=3)
+    starburst(d, x + w * 0.80, y + h * 0.16, 12, 5, 8, (255, 200, 40))
+    starburst(d, x + w * 0.62, y + h * 0.28, 9, 4, 8, WHITE)
+    # incoming missile dot
+    d.ellipse([x + w * 0.88, y + h * 0.30, x + w * 0.92, y + h * 0.38], fill=RED)
+
+
+def illo_ukraine(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(44, 74, 110))
+    # night sky stars
+    for sx, sy in ((0.15, 0.2), (0.35, 0.12), (0.6, 0.25), (0.85, 0.15), (0.5, 0.4)):
+        d.ellipse([x + w * sx, y + h * sy, x + w * sx + 3, y + h * sy + 3], fill=WHITE)
+    # drones: small quads
+    for dx, dy, s in ((0.25, 0.55, 1.0), (0.55, 0.35, 0.8), (0.80, 0.60, 0.9)):
+        cx, cy = x + w * dx, y + h * dy
+        d.rectangle([cx - 8 * s, cy - 3 * s, cx + 8 * s, cy + 3 * s], fill=(20, 20, 20))
+        d.line([cx - 12 * s, cy - 6 * s, cx + 12 * s, cy - 6 * s], fill=(180, 180, 180), width=2)
+        d.line([cx - 12 * s, cy + 6 * s, cx + 12 * s, cy + 6 * s], fill=(180, 180, 180), width=2)
+    # intercept burst
+    starburst(d, x + w * 0.42, y + h * 0.72, 10, 4, 8, GOLD)
+
+
+def illo_blackfriday(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=RED)
+    # shopping bag
+    bx, by, bw, bh = x + w * 0.30, y + h * 0.22, w * 0.40, h * 0.60
+    d.rectangle([bx, by, bx + bw, by + bh], fill=WHITE)
+    d.arc([bx + bw * 0.25, by - 16, bx + bw * 0.75, by + 16], 180, 360, fill=WHITE, width=4)
+    d.text((bx + bw * 0.30, by + bh * 0.30), "$", font=font(26, True), fill=RED)
+
+
+def illo_macys(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=SKY)
+    # balloon: orange ellipse + basket
+    d.ellipse([x + w * 0.25, y + 2, x + w * 0.75, y + h * 0.62], fill=ORANGE)
+    d.ellipse([x + w * 0.40, y + 2, x + w * 0.60, y + h * 0.62], fill=(255, 200, 90))
+    d.line([x + w * 0.38, y + h * 0.60, x + w * 0.44, y + h * 0.85], fill=INK, width=2)
+    d.line([x + w * 0.62, y + h * 0.60, x + w * 0.56, y + h * 0.85], fill=INK, width=2)
+    d.rectangle([x + w * 0.42, y + h * 0.82, x + w * 0.58, y + h * 0.98], fill=(120, 72, 20))
+    # clouds
+    for cx in (0.08, 0.78):
+        d.ellipse([x + w * cx, y + h * 0.70, x + w * cx + 22, y + h * 0.82], fill=WHITE)
+
+
+def illo_elnino(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(62, 124, 166))
+    # waves
+    for wy in (0.45, 0.65, 0.85):
+        for i in range(4):
+            d.arc([x + i * 48 - 10, y + h * wy, x + i * 48 + 34, y + h * wy + 14],
+                  180, 360, fill=WHITE, width=3)
+    # house roof above water
+    d.polygon([(x + w * 0.35, y + h * 0.30), (x + w * 0.50, y + h * 0.12),
+               (x + w * 0.65, y + h * 0.30)], fill=RED)
+    d.rectangle([x + w * 0.38, y + h * 0.30, x + w * 0.62, y + h * 0.48], fill=(240, 230, 210))
+
+
+def illo_tirana(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=SAND)
+    # crowd of heads
+    for i in range(7):
+        cx = x + 14 + i * 24
+        d.ellipse([cx, y + h * 0.45, cx + 16, y + h * 0.45 + 16], fill=(90, 60, 40))
+        d.rectangle([cx - 2, y + h * 0.45 + 16, cx + 18, y + h], fill=INK if i % 2 else RED)
+    # banner (plain: text would not fit the 30px strip)
+    d.rectangle([x + w * 0.15, y + h * 0.12, x + w * 0.85, y + h * 0.32], fill=WHITE, outline=RED)
+
+
+def illo_chess(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(240, 230, 210))
+    s = min(w, h) / 4
+    ox, oy = x + (w - 4 * s) / 2, y + (h - 4 * s) / 2
+    for r in range(4):
+        for c in range(4):
+            if (r + c) % 2 == 0:
+                d.rectangle([ox + c * s, oy + r * s, ox + (c + 1) * s, oy + (r + 1) * s],
+                            fill=(90, 60, 40))
+    # two pieces
+    d.ellipse([ox + 0.5 * s, oy + 0.3 * s, ox + 1.5 * s, oy + 1.3 * s], fill=WHITE, outline=INK)
+    d.ellipse([ox + 2.5 * s, oy + 2.3 * s, ox + 3.5 * s, oy + 3.3 * s], fill=INK)
+
+
+def illo_football(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=GREEN)
+    d.line([x, y + h * 0.85, x + w, y + h * 0.85], fill=WHITE, width=2)
+    # goal
+    d.rectangle([x + w * 0.62, y + h * 0.15, x + w * 0.95, y + h * 0.55], outline=WHITE, width=3)
+    # ball
+    cx, cy, r = x + w * 0.30, y + h * 0.50, min(w, h) * 0.26
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE, outline=INK)
+    d.polygon([(cx, cy - r * 0.5), (cx + r * 0.5, cy - r * 0.1), (cx + r * 0.3, cy + r * 0.5),
+               (cx - r * 0.3, cy + r * 0.5), (cx - r * 0.5, cy - r * 0.1)], fill=INK)
+
+
+def illo_space(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=INK)
+    for sx, sy in ((0.1, 0.15), (0.3, 0.3), (0.75, 0.12), (0.9, 0.4), (0.55, 0.2)):
+        d.ellipse([x + w * sx, y + h * sy, x + w * sx + 3, y + h * sy + 3], fill=WHITE)
+    # rocket
+    cx = x + w * 0.45
+    d.polygon([(cx - 10, y + h * 0.45), (cx, y + h * 0.08), (cx + 10, y + h * 0.45)], fill=WHITE)
+    d.rectangle([cx - 10, y + h * 0.45, cx + 10, y + h * 0.75], fill=WHITE)
+    d.polygon([(cx - 10, y + h * 0.55), (cx - 20, y + h * 0.78), (cx - 10, y + h * 0.78)], fill=RED)
+    d.polygon([(cx + 10, y + h * 0.55), (cx + 20, y + h * 0.78), (cx + 10, y + h * 0.78)], fill=RED)
+    d.polygon([(cx - 6, y + h * 0.75), (cx, y + h * 0.98), (cx + 6, y + h * 0.75)], fill=ORANGE)
+    # moon
+    d.ellipse([x + w * 0.78, y + h * 0.12, x + w * 0.92, y + h * 0.30], fill=(230, 230, 220))
+
+
+def illo_israel(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(221, 232, 245))
+    # two flag poles, two flags
+    for i, col in enumerate(((30, 90, 160), (90, 140, 200))):
+        fx = x + w * 0.20 + i * w * 0.45
+        d.line([fx, y + h * 0.15, fx, y + h * 0.85], fill=INK, width=3)
+        d.rectangle([fx, y + h * 0.15, fx + 34, y + h * 0.38], fill=WHITE, outline=col)
+        d.line([fx, y + h * 0.26, fx + 34, y + h * 0.26], fill=col, width=3)
+    # table
+    d.rectangle([x + w * 0.15, y + h * 0.78, x + w * 0.85, y + h * 0.86], fill=(120, 90, 60))
+
+
+def illo_gaza(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(232, 180, 184))
+    # clinic building
+    bx, by, bw, bh = x + w * 0.22, y + h * 0.30, w * 0.56, h * 0.55
+    d.rectangle([bx, by, bx + bw, by + bh], fill=WHITE, outline=INK)
+    d.rectangle([bx + bw * 0.42, by + 6, bx + bw * 0.58, by + 24], fill=RED)
+    d.rectangle([bx + bw * 0.33, by + 12, bx + bw * 0.67, by + 18], fill=RED)
+    d.rectangle([bx + 8, by + bh - 16, bx + 26, by + bh], fill=INK)
+    # drone above
+    cx, cy = x + w * 0.80, y + h * 0.18
+    d.ellipse([cx - 6, cy - 3, cx + 6, cy + 3], fill=(40, 40, 40))
+    d.line([cx - 12, cy - 5, cx + 12, cy - 5], fill=(40, 40, 40), width=2)
+
+
+def illo_ship(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(62, 124, 166))
+    # hull
+    d.polygon([(x + w * 0.10, y + h * 0.55), (x + w * 0.90, y + h * 0.55),
+               (x + w * 0.80, y + h * 0.80), (x + w * 0.20, y + h * 0.80)], fill=(40, 40, 40))
+    # containers
+    for i, col in enumerate((RED, GOLD, TEAL)):
+        d.rectangle([x + w * (0.18 + i * 0.22), y + h * 0.30,
+                     x + w * (0.36 + i * 0.22), y + h * 0.53], fill=col)
+    # waves
+    for wy in (0.85, 0.93):
+        for i in range(4):
+            d.arc([x + i * 48 - 10, y + h * wy, x + i * 48 + 34, y + h * wy + 12],
+                  180, 360, fill=WHITE, width=3)
+
+
+def illo_kamchatka(d, x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(216, 207, 192))
+    # mountain with snow cap
+    d.polygon([(x + w * 0.10, y + h * 0.90), (x + w * 0.50, y + h * 0.10),
+               (x + w * 0.90, y + h * 0.90)], fill=(110, 110, 115))
+    d.polygon([(x + w * 0.42, y + h * 0.28), (x + w * 0.50, y + h * 0.10),
+               (x + w * 0.58, y + h * 0.28), (x + w * 0.54, y + h * 0.34),
+               (x + w * 0.46, y + h * 0.34)], fill=WHITE)
+    # quake zigzag
+    pts = [(x + w * 0.08, y + h * 0.72), (x + w * 0.22, y + h * 0.60),
+           (x + w * 0.36, y + h * 0.74), (x + w * 0.50, y + h * 0.60),
+           (x + w * 0.64, y + h * 0.74), (x + w * 0.78, y + h * 0.60),
+           (x + w * 0.92, y + h * 0.72)]
+    d.line(pts, fill=RED, width=3)
+
+
+# ---------------------------------------------------------------- world map
+LON0, LON1, LAT0, LAT1 = -170, 190, 75, -55
+
+CONTINENTS = [
+    # North America
+    [(-168, 66), (-140, 70), (-120, 72), (-95, 80), (-80, 73), (-75, 60), (-70, 45),
+     (-80, 32), (-90, 21), (-97, 16), (-105, 20), (-115, 30), (-125, 40), (-125, 49),
+     (-140, 60), (-168, 66)],
+    # South America
+    [(-80, 10), (-60, 10), (-35, -8), (-40, -20), (-48, -28), (-58, -35), (-65, -45),
+     (-70, -52), (-73, -40), (-75, -20), (-80, 0), (-80, 10)],
+    # Europe
+    [(-10, 36), (-9, 43), (0, 44), (5, 48), (8, 55), (10, 58), (18, 56), (20, 60),
+     (25, 70), (30, 70), (35, 65), (40, 60), (30, 55), (28, 45), (23, 40), (18, 40),
+     (12, 38), (5, 38), (-5, 36), (-10, 36)],
+    # Africa
+    [(-6, 35), (10, 37), (20, 32), (32, 31), (35, 28), (43, 12), (48, 11), (51, 2),
+     (40, -10), (35, -20), (30, -30), (20, -35), (15, -27), (12, -18), (9, 4),
+     (-8, 5), (-15, 12), (-17, 15), (-10, 30), (-6, 35)],
+    # Asia
+    [(40, 70), (60, 70), (70, 72), (90, 75), (110, 77), (130, 72), (150, 70), (170, 66),
+     (178, 65), (170, 60), (160, 55), (155, 50), (140, 40), (130, 35), (122, 30),
+     (110, 20), (105, 10), (100, 8), (95, 15), (90, 22), (80, 20), (75, 10), (70, 25),
+     (60, 25), (55, 30), (50, 30), (45, 40), (40, 50), (40, 70)],
+    # Australia
+    [(113, -22), (114, -30), (115, -35), (124, -33), (130, -32), (137, -35), (140, -38),
+     (145, -38), (150, -37), (153, -27), (150, -22), (146, -19), (142, -11), (136, -12),
+     (132, -12), (126, -14), (122, -17), (118, -20), (113, -22)],
+]
+
+# (number, lon, lat) — pins for the 16 cards; 3 has two pins (Taiwan + Victoria)
+PINS = [
+    (1, 70, 34.5), (2, 96, 21), (3, 121, 24), (3, 145, -37), (4, 47, 25),
+    (5, 31, 50), (6, -74, 41), (7, -79, 43), (8, -77, -10), (9, 20, 41),
+    (10, 6, 46), (11, -2, 53), (12, -81, 28), (13, 35, 32), (14, 37, 30),
+    (15, 48, 12), (16, 158, 53),
+]
+
+
+def map_xy(mx, my, mw, mh, lon, lat):
+    px = mx + (lon - LON0) / (LON1 - LON0) * mw
+    py = my + (LAT0 - lat) / (LAT0 - LAT1) * mh
+    return px, py
+
+# ---------------------------------------------------------------- content
+LEADS = [
+    ("AFGHANISTAN", "KUNAR SCHOOL BLAST", "≥10",
+     "Blast beside a school in Asadabad kills ≥10 students, wounds ~110, most of them children. (AP)",
+     illo_kunar),
+    ("MYANMAR", "MYANMAR STRIKES", "30+",
+     "Junta jets hit a wedding venue, school, monastery, market and IDP camp. Wedding ~20 dead; school toll ≥30. (AFP)",
+     illo_myanmar),
+    ("TAIWAN · AUSTRALIA", "DOUBLE ELECTION DAY", "11",
+     "Taiwan: KMT 11 of 22; nuclear vote passes 7.4m–4.6m. Victoria: Coalition ends 12 years of Labor. (CEC/ABC)",
+     illo_election),
+]
+
+TIER2 = [
+    ("GULF INTERCEPTS",
+     "Saudi defences down a cruise missile aimed at Riyadh and three ballistic missiles, coalition says; Sanaa strikes reported. (Reuters)",
+     illo_gulf),
+    ("UKRAINE DRONE WAR",
+     "≥10 killed across Ukraine; 141 of 162 Russian drones downed. Russia CLAIMS 1,246 Ukrainian drones downed overnight. (Reuters)",
+     illo_ukraine),
+    ("BLACK FRIDAY $13.1BN",
+     "US online sales set a record, +11.1% on last year, beating forecasts. Spending Fri, Adobe figures out today. (Adobe)",
+     illo_blackfriday),
+]
+
+GRID = [
+    ("MACY'S 100TH", "100th parade marches at 8:30 a.m. after first-ever delay. (AP)", illo_macys),
+    ("EL NIÑO", "34 dead, 47,000 affected in Ecuador; 143 mm in Piura. (AJ)", illo_elnino),
+    ("TIRANA", "Thousands demand PM Rama resign; ministry: 30 injured. (Reuters)", illo_tirana),
+    ("CHESS 2–2", "Gukesh–Sindarov draw in 34 moves; match 2–2. (Chess.com)", illo_chess),
+    ("UNITED 0–4", "First win at Old Trafford since 1937; United 19th. (Reuters)", illo_football),
+    ("CYGNUS XL", "Falcon 9 + Cygnus XL roll out; launch Sun 10:47 a.m. EST. (NASA)", illo_space),
+    ("ISRAEL TALKS", "Netanyahu offers Eisenkot first turn as rotating PM. (AFP)", illo_israel),
+    ("GAZA CLINIC", "MSF: two staff killed in Gaza clinic strike; IDF disputes. (MSF)", illo_gaza),
+    ("SHIP SEIZED", "Six armed men board MV Marsa Virgo; crew safe. (AFP)", illo_ship),
+    ("KAMCHATKA", "M6.7 quake 13:15 UTC near Yelizovo; no major damage. (USGS)", illo_kamchatka),
+]
+
+WIRE = [
+    "United Fidelity Bank ($6B) fails — biggest since Apr 2024 (FDIC)",
+    "S&P cuts France outlook to negative, A+ affirmed (S&P)",
+    "Ebola in DR Congo passes 12,000 cases (ECDC)",
+    "14 dead on migrant boat off Spain's Canary Islands (Reuters)",
+    "UK DWP confirms cyberattack; benefits portals offline (Reuters)",
+    "F1: Russell takes Qatar pole, Mercedes lock out row one (F1)",
+    "Ohio State 45, Michigan 0 — most lopsided rivalry win (AP)",
+    "All Blacks beat England 26–8 in Nations final (Times)",
+    "Wales rout Japan 40–10 to end autumn on a high (Times)",
+    "Brent crude ends week near $95, first weekly gain (Reuters)",
+    "NJ ends storm emergency, effective 3 p.m. Saturday (Gov.)",
+    "Mecca pact allies vow faster defence aid for Saudi (TBS)",
+    "Lula defends finance pick Trabuco on live TV (GloboNews)",
+    "Spain votes Sunday; PP leads, needs Vox for majority (UPI)",
+    "Zelenskyy: Libya strike not cleared with allies (Reuters)",
+    "Yunlin decided by 173 votes, closest race of night (CEC)",
+    "One Nation wins first Victorian lower-house seat (ABC)",
+    "ITLOS rejects Argentina's Falklands oil bid 18–3 (UN News)",
+    "Taichung flips back to the DPP in Taiwan polls (CEC)",
+    "Carroll concedes; may lose his own seat of Niddrie (ABC)",
+]
+
+DATE_CHECK = ("DATE CHECK — 28 November 2026 = Saturday ✓. Every story happened or was "
+              "first reported on Sat 28 Nov 2026 (any time zone). Earlier-day items appear only "
+              "because first reported 28 Nov: Black Friday spending 27 Nov → Adobe figures 28 Nov; "
+              "MSF Gaza strike night 27 Nov → statement 28 Nov; S&P France outlook 27 Nov → "
+              "reported 28 Nov; United Fidelity closure 27 Nov → receivership coverage 28 Nov.")
+
+SOURCES = ("SOURCES: AP · AFP · Reuters · CEC · CNA · ABC · Adobe · NASA · MSF · USGS · FDIC · "
+           "S&P · ECDC · Medindia · Formula1.com · Chess.com · The Times · TBS News · Arab News · "
+           "GloboNews · UPI · UN News · NJ Governor's Office")
+
+TIMELINE = [
+    ("03:27", "Gulf intercept", 3, 27),
+    ("05:30", "Kunar blast", 5, 30),
+    ("13:15", "Kamchatka quake", 13, 15),
+    ("13:30", "Macy's parade", 13, 30),
+    ("19:01", "DWP confirms attack", 19, 1),
+    ("20:00", "NJ emergency ends", 20, 0),
+]
+
+
+def center(draw, cx, y, s, f, fill=INK):
+    w = draw.textlength(s, font=f)
+    draw.text((cx - w / 2, y), s, font=f, fill=fill)
+
+
+def build():
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+
+    # ---------------------------------------------------------------- masthead 0-88
+    d.rectangle([0, 0, W, 5], fill=INK)
+    center(d, W / 2, 10, "THE WORLD IN ONE DAY", font(40, True))
+    center(d, W / 2, 52, "SATURDAY, 28 NOVEMBER 2026", font(18, True), RED)
+    center(d, W / 2, 72, "36 STORIES · 11 REGIONS · 00:00–24:00 UTC", font(15, True))
+    d.line([16, 88, W - 16, 88], fill=INK, width=2)
+
+    # ---------------------------------------------------------------- lead trio 88-264
+    lead_y, lead_h = 94, 164
+    lead_xs = [16, 350, 684]
+    for (kicker, title, big, deck, illo), lx in zip(LEADS, lead_xs):
+        d.rectangle([lx, lead_y, lx + 324, lead_y + lead_h], fill=CARD, outline=INK, width=1)
+        illo(d, lx + 1, lead_y + 1, 322, 70)
+        # big number badge
+        d.rectangle([lx + 8, lead_y + 8, lx + 76, lead_y + 42], fill=WHITE, outline=INK, width=1)
+        center(d, lx + 42, lead_y + 12, big, font(24, True))
+        d.text((lx + 10, lead_y + 76), kicker, font=font(11, True), fill=RED)
+        d.text((lx + 10, lead_y + 90), title, font=font(22, True), fill=INK)
+        draw_wrapped(d, lx + 10, lead_y + 114, deck, font(15), 304, lh=15, max_lines=3)
+    d.line([16, 264, W - 16, 264], fill=INK, width=1)
+
+    # ---------------------------------------------------------------- tier 2 264-452
+    tier_rows = [264, 328, 392]
+    for (title, deck, illo), ty in zip(TIER2, tier_rows):
+        d.rectangle([16, ty, W - 16, ty + 60], fill=CARD, outline=INK, width=1)
+        illo(d, 17, ty + 1, 76, 58)
+        d.text((100, ty + 4), title, font=font(22, True), fill=INK)
+        draw_wrapped(d, 100, ty + 30, deck, font(15), 900, lh=15, max_lines=2)
+    d.line([16, 452, W - 16, 452], fill=INK, width=1)
+
+    # ---------------------------------------------------------------- grid 452-660
+    grid_xs = [16, 216, 416, 616, 816]
+    grid_rows = [452, 558]
+    for i, (title, deck, illo) in enumerate(GRID):
+        gx = grid_xs[i % 5]
+        gy = grid_rows[i // 5]
+        d.rectangle([gx, gy, gx + 192, gy + 102], fill=CARD, outline=INK, width=1)
+        illo(d, gx + 1, gy + 1, 190, 30)
+        d.text((gx + 8, gy + 34), title, font=font(22, True), fill=INK)
+        draw_wrapped(d, gx + 8, gy + 60, deck, font(15), 176, lh=14, max_lines=3)
+    d.line([16, 660, W - 16, 660], fill=INK, width=1)
+
+    # ---------------------------------------------------------------- world wire 660-824
+    d.text((16, 666), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
+    wf = font(12)
+    for i, line in enumerate(WIRE):
+        col = 0 if i < 10 else 1
+        row = i % 10
+        wx = 16 if col == 0 else 516
+        wy = 686 + row * 14
+        d.text((wx, wy), "%d. %s" % (17 + i, line), font=wf, fill=INK)
+    d.line([16, 824, W - 16, 824], fill=INK, width=1)
+
+    # ---------------------------------------------------------------- footer 824-1024
+    center(d, W / 2, 826, "WHERE IT HAPPENED — 36 STORIES · 11 REGIONS", font(13, True))
+    center(d, W / 2, 840,
+           "CENTRAL ASIA · SE ASIA · EAST ASIA · OCEANIA · MIDDLE EAST · E. EUROPE · "
+           "W. EUROPE · N. AMERICA · S. AMERICA · AFRICA · N. ASIA", font(10))
+    mx, my, mw, mh = 16, 852, 992, 76
+    d.rectangle([mx, my, mx + mw, my + mh], fill=(233, 240, 235), outline=INK, width=1)
+    for poly in CONTINENTS:
+        pts = [map_xy(mx, my, mw, mh, lon, lat) for lon, lat in poly]
+        d.polygon(pts, fill=MAPLAND, outline=INK)
+    for num, lon, lat in PINS:
+        px, py = map_xy(mx, my, mw, mh, lon, lat)
+        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=RED, outline=WHITE, width=1)
+        center(d, px, py - 4, str(num), font(8, True), WHITE)
+
+    # timeline strip
+    tl_y = 942
+    d.line([16, tl_y, W - 16, tl_y], fill=INK, width=1)
+    for hh in (0, 6, 12, 18, 24):
+        tx = 16 + hh / 24 * 992
+        d.line([tx, tl_y - 3, tx, tl_y + 3], fill=INK, width=1)
+    d.text((16, tl_y + 4), "00:00", font=font(8), fill=INK)
+    d.text((W - 40, tl_y + 4), "24:00", font=font(8), fill=INK)
+    for i, (label, name, hh, mm) in enumerate(TIMELINE):
+        tx = 16 + (hh + mm / 60) / 24 * 992
+        d.ellipse([tx - 3, tl_y - 3, tx + 3, tl_y + 3], fill=RED)
+        lab = "%s %s" % (label, name)
+        lw = d.textlength(lab, font=font(8, True))
+        lx = min(max(tx - lw / 2, 16), W - 16 - lw)
+        if i % 2 == 0:
+            d.text((lx, tl_y - 12), lab, font=font(8, True), fill=RED)
+        else:
+            d.text((lx, tl_y + 4), lab, font=font(8), fill=INK)
+
+    # date check + sources
+    draw_wrapped(d, 16, 956, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
+    draw_wrapped(d, 16, 992, SOURCES, font(10), 992, lh=10, max_lines=2)
+
+    img.save(OUT, optimize=True)
+    data = open(OUT, "rb").read()
+    print("wrote", OUT, len(data), "bytes",
+          "sha256", hashlib.sha256(data).hexdigest())
+    print("size", img.size, "mode", img.mode)
+
+
+if __name__ == "__main__":
+    build()
