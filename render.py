@@ -19,17 +19,13 @@ Taiwan referendum figures re-verified against the complete CEC count
 (7,434,677 yes vs 4,557,768 no, all 18,248 stations; KMT 11 of 22) — the
 printed 7.4m–4.6m rounding stands.
 
-COMPETITIVE EDITORIAL UPGRADE (29 Nov): compact masthead (34px title, one
-combined date line) plus a six-stat strip below it (verified numbers with
-story + source labels; the 1,246 drones figure is labelled a Russia claim);
-region + topic + source/status tags on the 3 leads and 3 tier-2 stories
-(right-aligned on the kicker/title line); topic prefixes on the 10 grid
-decks (deck font 14px, decks shortened a few words each, all measured to
-fit 3 lines); DATE CHECK shortened. Regions follow sources.json's own
-11-region scheme (Kunar = Central Asia, ship = Middle East / Gulf of Aden).
-Six-section structure, 36 stories, 11 regions, timeline, map and El Nino
-waves all preserved; no competitor artwork or layout copied (the make.fun
-bounty page's text version exposes no ranked entry images to compare).
+FINAL POLISH (29 Nov): strip label clarified to KUNAR STUDENTS KILLED · AP;
+Myanmar deck reordered so the school figure leads (School ≥30 dead (26 Nov);
+wedding ~20) — measured to still fit 3 lines; Macy's balloon given a shine
+highlight, gore seams and a knot so it reads as a balloon, not a saucer;
+map pins 5 (Ukraine) and 12 (Florida) nudged so NO two pins are closer than
+12 px (measured); WORLD WIRE gained a light vertical divider between its
+columns. No numbers changed; no facts invented.
 
 Written fresh in-session for this entry. Deterministic: no randomness,
 no timestamps, no network. Run:  python3 render.py   -> writes entry.png
@@ -250,27 +246,36 @@ def illo_blackfriday(d, x, y, w, h):
 
 
 def illo_macys(d, x, y, w, h):
-    # MICRO-REFINEMENT: a Thanksgiving parade balloon, not an animal —
-    # big round balloon with a gold band, tethers down to a float
-    # platform with a flag.
+    # FINAL POLISH: a parade balloon that reads as a balloon, not a saucer —
+    # wide red balloon with a gold band, white shine highlight, vertical
+    # gore seams, a knot, and short tethers down to a float with a flag.
     d.rectangle([x, y, x + w, y + h], fill=SKY)
-    bx, by = x + w * 0.45, y + h * 0.30
-    d.ellipse([bx - w * 0.16, by - h * 0.34, bx + w * 0.16, by + h * 0.34],
+    bx, by = x + w * 0.42, y + h * 0.34
+    d.ellipse([bx - w * 0.20, by - h * 0.32, bx + w * 0.20, by + h * 0.32],
               fill=(220, 60, 50))
-    d.ellipse([bx - w * 0.07, by - h * 0.34, bx + w * 0.07, by + h * 0.34],
+    d.ellipse([bx - w * 0.08, by - h * 0.32, bx + w * 0.08, by + h * 0.32],
               fill=GOLD)
-    # tethers from the balloon's lower edge down to the float
-    d.line([bx - w * 0.09, by + h * 0.30, x + w * 0.30, y + h * 0.86], fill=INK, width=2)
-    d.line([bx + w * 0.09, by + h * 0.30, x + w * 0.60, y + h * 0.86], fill=INK, width=2)
+    # shine highlight, upper left
+    d.ellipse([bx - w * 0.14, by - h * 0.24, bx - w * 0.06, by - h * 0.08],
+              fill=WHITE)
+    # gore seams
+    for gx in (bx - w * 0.10, bx + w * 0.10):
+        d.line([gx, by - h * 0.28, gx, by + h * 0.28], fill=(180, 40, 35), width=1)
+    # knot
+    d.polygon([(bx - w * 0.03, by + h * 0.32), (bx + w * 0.03, by + h * 0.32),
+               (bx, by + h * 0.44)], fill=(220, 60, 50))
+    # tethers from the knot down to the float
+    d.line([bx - w * 0.03, by + h * 0.42, x + w * 0.28, y + h * 0.86], fill=INK, width=2)
+    d.line([bx + w * 0.03, by + h * 0.42, x + w * 0.58, y + h * 0.86], fill=INK, width=2)
     # float platform
-    d.rectangle([x + w * 0.24, y + h * 0.86, x + w * 0.66, y + h * 0.98],
+    d.rectangle([x + w * 0.22, y + h * 0.86, x + w * 0.64, y + h * 0.98],
                 fill=INK)
-    d.rectangle([x + w * 0.24, y + h * 0.86, x + w * 0.66, y + h * 0.90],
+    d.rectangle([x + w * 0.22, y + h * 0.86, x + w * 0.64, y + h * 0.90],
                 fill=GOLD)
     # flag on the float
-    d.line([x + w * 0.66, y + h * 0.86, x + w * 0.66, y + h * 0.62], fill=INK, width=2)
-    d.polygon([(x + w * 0.66, y + h * 0.62), (x + w * 0.78, y + h * 0.66),
-               (x + w * 0.66, y + h * 0.70)], fill=RED)
+    d.line([x + w * 0.64, y + h * 0.86, x + w * 0.64, y + h * 0.62], fill=INK, width=2)
+    d.polygon([(x + w * 0.64, y + h * 0.62), (x + w * 0.76, y + h * 0.66),
+               (x + w * 0.64, y + h * 0.70)], fill=RED)
     # clouds
     for cxx in (0.06, 0.82):
         d.ellipse([x + w * cxx, y + h * 0.68, x + w * cxx + 20, y + h * 0.80], fill=WHITE)
@@ -454,10 +459,13 @@ CONTINENTS = [
 # (number, lon, lat) — pins for the 16 cards; 3 has two pins (Taiwan + Victoria).
 # Middle East cluster nudged a few degrees so no two pins overlap (13/14 and
 # 4/15 were ~6 px apart; now >= 15 px), keeping approximate geography.
+# FINAL POLISH: pin 5 (Ukraine) moved to (28, 52) and pin 12 (Florida) to
+# (-83, 26) so that NO two pins are closer than 12 px (r=6 diameter);
+# verified by measurement. All pins stay within a few degrees of truth.
 PINS = [
     (1, 70, 34.5), (2, 96, 21), (3, 121, 24), (3, 145, -37), (4, 45, 26),
-    (5, 31, 50), (6, -74, 41), (7, -79, 43), (8, -77, -10), (9, 20, 41),
-    (10, 6, 46), (11, -2, 53), (12, -81, 28), (13, 33, 33), (14, 39, 29),
+    (5, 28, 52), (6, -74, 41), (7, -79, 43), (8, -77, -10), (9, 20, 41),
+    (10, 6, 46), (11, -2, 53), (12, -83, 26), (13, 33, 33), (14, 39, 29),
     (15, 50, 11), (16, 158, 53),
 ]
 
@@ -473,7 +481,7 @@ LEADS = [
      "Blast beside a school in Asadabad kills ≥10 students, wounds ~110, most of them children. (AP)",
      illo_kunar, "CENTRAL ASIA · DISASTER · AP"),
     ("MYANMAR", "MYANMAR STRIKES", "30+",
-     "Junta jets hit wedding venue, school, monastery, market, IDP camp. Wedding ~20 dead; school ≥30 (26 Nov). (AFP)",
+     "Junta jets hit wedding venue, school, monastery, market, IDP camp. School ≥30 dead (26 Nov); wedding ~20. (AFP)",
      illo_myanmar, "SE ASIA · CONFLICT · AFP"),
     ("TAIWAN · AUSTRALIA", "DOUBLE ELECTION DAY", "11",
      "Taiwan: KMT 11 of 22; nuclear vote passes 7.4m–4.6m. Victoria: Coalition ends 12 years of Labor. (CEC/ABC)",
@@ -539,7 +547,7 @@ DATE_CHECK = ("DATE CHECK — 28 November 2026 = Saturday ✓. Every story happe
 # claim, Taiwan CEC final, Black Friday Adobe, Ecuador AJ, Kamchatka USGS).
 # The 1,246 figure is a claim, labelled as such; nothing here is estimated.
 STATS = [
-    ("≥10", "KUNAR DEAD · AP"),
+    ("≥10", "KUNAR STUDENTS KILLED · AP"),
     ("1,246", "DRONES CLAIMED · RUSSIA"),
     ("62.0%", "TAIWAN YES · CEC FINAL"),
     ("$13.1B", "BLACK FRIDAY · ADOBE"),
@@ -652,6 +660,10 @@ def build():
         wx = 16 if col == 0 else 516
         wy = 680 + row * 16
         d.text((wx, wy), "%d. %s" % (17 + i, line), font=wf, fill=INK)
+    # FINAL POLISH: light vertical divider between the two columns so the
+    # eye does not cross columns (x=511 clears the widest left line, which
+    # ends at 508, and the right column starting at 516).
+    d.line([511, 680, 511, 838], fill=(180, 180, 180), width=1)
     d.line([16, 840, W - 16, 840], fill=INK, width=1)
 
     # ---------------------------------------------------------------- footer 840-1024
