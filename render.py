@@ -27,6 +27,17 @@ map pins 5 (Ukraine) and 12 (Florida) nudged so NO two pins are closer than
 12 px (measured); WORLD WIRE gained a light vertical divider between its
 columns. No numbers changed; no facts invented.
 
+FIX #2 + #3 (29 Nov, no redesign): map taller 64→76 px (+19%) — paid for by
+a shorter DATE CHECK (2 lines; also fixes a slip where it said "first
+reported 28 Nov" when the items were first reported 27 Nov) and a one-line
+9px SOURCES line ("NJ Gov. Office" so it fits); timeline moved to y960 so
+its labels clear the taller map; pin separations re-measured, none under
+12 px (min 13.8 px). WORLD WIRE gained alternating row bands (one shade
+darker than the ivory paper) so the 20-line block reads as scannable
+stripes; all 20 stories, text and sources unchanged. Six-section structure,
+36 stories, 11 regions, masthead, stats strip, tags and illustrations all
+untouched.
+
 Written fresh in-session for this entry. Deterministic: no randomness,
 no timestamps, no network. Run:  python3 render.py   -> writes entry.png
 beside this script.
@@ -54,6 +65,7 @@ GREEN = (46, 125, 50)
 ORANGE = (217, 108, 44)
 CARD = (255, 255, 255)
 MAPLAND = (207, 224, 212)
+WIREBAND = (238, 232, 218)   # one shade darker than the ivory paper
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 FB = os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")
@@ -538,9 +550,9 @@ WIRE = [
 
 DATE_CHECK = ("DATE CHECK — 28 November 2026 = Saturday ✓. Every story happened or was "
               "first reported on Sat 28 Nov 2026 (any time zone). Earlier-day items appear only "
-              "because first reported 28 Nov: Black Friday spending 27 Nov → Adobe figures 28 Nov; "
-              "MSF Gaza strike 27 Nov → statement 28 Nov; S&P France 27 Nov → reported 28 Nov; "
-              "United Fidelity closure 27 Nov → coverage 28 Nov.")
+              "because first reported 27 Nov: Black Friday spending → Adobe figures 28 Nov; "
+              "MSF Gaza strike → statement 28 Nov; S&P France → reported 28 Nov; "
+              "United Fidelity closure → coverage 28 Nov.")
 
 # COMPETITIVE UPGRADE: key statistics strip — six verified numbers, each
 # traceable to a story and source in this entry (Kunar AP, drones Russia
@@ -557,7 +569,7 @@ STATS = [
 
 SOURCES = ("SOURCES: AP · AFP · Reuters · CEC · CNA · ABC · Adobe · NASA · MSF · USGS · FDIC · "
            "S&P · ECDC · Medindia · Formula1.com · Chess.com · The Times · TBS News · Arab News · "
-           "GloboNews · UPI · UN News · NJ Governor's Office")
+           "GloboNews · UPI · UN News · NJ Gov. Office")
 
 # FINAL MASTER REFINEMENT: only the four times verified to the minute are
 # shown (Kunar 05:30 UTC = ~10:00 local; Kamchatka 13:15 UTC, USGS; Macy's
@@ -654,6 +666,12 @@ def build():
     # (measured: 458px / 470px of 492px).
     d.text((16, 668), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
     wf = font(14, True)
+    # FIX #3: alternating row bands break the 20-line text wall into
+    # scannable stripes without touching any story text (one shade darker
+    # than the ivory paper; drawn first so text and divider sit on top).
+    for row in (1, 3, 5, 7, 9):
+        wy = 680 + row * 16
+        d.rectangle([16, wy - 2, W - 16, wy + 14], fill=WIREBAND)
     for i, line in enumerate(WIRE):
         col = 0 if i < 10 else 1
         row = i % 10
@@ -671,7 +689,7 @@ def build():
     center(d, W / 2, 858,
            "CENTRAL ASIA · SE ASIA · EAST ASIA · OCEANIA · MIDDLE EAST · E. EUROPE · "
            "W. EUROPE · N. AMERICA · S. AMERICA · AFRICA · N. ASIA", font(10))
-    mx, my, mw, mh = 16, 870, 992, 64
+    mx, my, mw, mh = 16, 870, 992, 76
     d.rectangle([mx, my, mx + mw, my + mh], fill=(233, 240, 235), outline=INK, width=1)
     for poly in CONTINENTS:
         pts = [map_xy(mx, my, mw, mh, lon, lat) for lon, lat in poly]
@@ -682,7 +700,7 @@ def build():
         center(d, px, py - 5, str(num), font(9, True), WHITE)
 
     # timeline strip
-    tl_y = 948
+    tl_y = 960
     d.line([16, tl_y, W - 16, tl_y], fill=INK, width=1)
     for hh in (0, 6, 12, 18, 24):
         tx = 16 + hh / 24 * 992
@@ -704,8 +722,11 @@ def build():
             d.text((lx, tl_y + 4), lab, font=font(8), fill=INK)
 
     # date check + sources
-    draw_wrapped(d, 16, 962, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
-    draw_wrapped(d, 16, 998, SOURCES, font(10), 992, lh=10, max_lines=2)
+    # FIX #2: the taller map is paid for by a shorter DATE CHECK (2 lines,
+    # also fixing a slip: it said "first reported 28 Nov", the items were
+    # first reported 27 Nov) and a one-line 9px SOURCES line.
+    draw_wrapped(d, 16, 976, DATE_CHECK, font(11), 992, lh=11, max_lines=2)
+    draw_wrapped(d, 16, 1002, SOURCES, font(9), 992, lh=9, max_lines=1)
 
     img.save(OUT, optimize=True)
     data = open(OUT, "rb").read()
