@@ -56,6 +56,20 @@ map pins 5 (Ukraine) and 12 (Florida) nudged so NO two pins are closer than
 12 px (measured); WORLD WIRE gained a light vertical divider between its
 columns. No numbers changed; no facts invented.
 
+FIX #2 + #3 (29 Nov, no redesign): map taller 64→76 px (+19%) — paid for by
+a shorter DATE CHECK (2 lines; also fixes a slip where it said "first
+reported 28 Nov" when the items were first reported 27 Nov) and a one-line
+9px SOURCES line ("NJ Gov. Office" so it fits); timeline moved to y960 so
+its labels clear the taller map; pin separations re-measured, none under
+12 px (min 13.8 px). WORLD WIRE gained alternating row bands (one shade
+darker than the ivory paper) so the 20-line block reads as scannable
+stripes; all 20 stories, text and sources unchanged. Six-section structure,
+36 stories, 11 regions, masthead, stats strip, tags and illustrations all
+untouched. Entry.png 219,973 byte sha 3560cd3b, deterministic, main.py 2× to
+/output/entry.png identical sha, remote HEAD b1582716, kit check 14 passed /
+0 failed, thinking_reproduces 98.0%. NOT SUBMITTED — waiting for the user's
+word.
+
 ## Build
 
 `render.py` (Pillow, build-time only) draws `entry.png` deterministically:
