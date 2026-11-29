@@ -19,6 +19,18 @@ Taiwan referendum figures re-verified against the complete CEC count
 (7,434,677 yes vs 4,557,768 no, all 18,248 stations; KMT 11 of 22) — the
 printed 7.4m–4.6m rounding stands.
 
+COMPETITIVE EDITORIAL UPGRADE (29 Nov): compact masthead (34px title, one
+combined date line) plus a six-stat strip below it (verified numbers with
+story + source labels; the 1,246 drones figure is labelled a Russia claim);
+region + topic + source/status tags on the 3 leads and 3 tier-2 stories
+(right-aligned on the kicker/title line); topic prefixes on the 10 grid
+decks (deck font 14px, decks shortened a few words each, all measured to
+fit 3 lines); DATE CHECK shortened. Regions follow sources.json's own
+11-region scheme (Kunar = Central Asia, ship = Middle East / Gulf of Aden).
+Six-section structure, 36 stories, 11 regions, timeline, map and El Nino
+waves all preserved; no competitor artwork or layout copied (the make.fun
+bounty page's text version exposes no ranked entry images to compare).
+
 Written fresh in-session for this entry. Deterministic: no randomness,
 no timestamps, no network. Run:  python3 render.py   -> writes entry.png
 beside this script.
@@ -86,6 +98,36 @@ def draw_wrapped(draw, x, y, s, f, width, fill=INK, lh=None, max_lines=None):
         lh = f.size + 2
     for i, ln in enumerate(lines):
         draw.text((x, y + i * lh), ln, font=f, fill=fill)
+
+
+def draw_wrapped_prefix(draw, x, y, prefix, s, f, width, lh=None, max_lines=None):
+    """Grid deck with a red bold topic prefix on the first line.
+
+    The first line's available width is reduced by the prefix; later lines
+    use the full width. Returns nothing; silently truncates at max_lines
+    like draw_wrapped, so callers must verify the text fits (measured).
+    """
+    pf = font(f.size, True)
+    pw = draw.textlength(prefix + " — ", font=pf)
+    lines, cur, avail = [], "", width - pw
+    for word in s.split(" "):
+        trial = (cur + " " + word).strip()
+        if draw.textlength(trial, font=f) <= avail or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur, avail = word, width
+    if cur:
+        lines.append(cur)
+    if max_lines is not None:
+        lines = lines[:max_lines]
+    if lh is None:
+        lh = f.size + 2
+    if lines:
+        draw.text((x, y), prefix + " — ", font=pf, fill=RED)
+        draw.text((x + pw, y), lines[0], font=f, fill=INK)
+        for i, ln in enumerate(lines[1:], start=1):
+            draw.text((x, y + i * lh), ln, font=f, fill=INK)
     return y + len(lines) * lh
 
 
@@ -429,38 +471,38 @@ def map_xy(mx, my, mw, mh, lon, lat):
 LEADS = [
     ("AFGHANISTAN", "KUNAR SCHOOL BLAST", "≥10",
      "Blast beside a school in Asadabad kills ≥10 students, wounds ~110, most of them children. (AP)",
-     illo_kunar),
+     illo_kunar, "CENTRAL ASIA · DISASTER · AP"),
     ("MYANMAR", "MYANMAR STRIKES", "30+",
      "Junta jets hit wedding venue, school, monastery, market, IDP camp. Wedding ~20 dead; school ≥30 (26 Nov). (AFP)",
-     illo_myanmar),
+     illo_myanmar, "SE ASIA · CONFLICT · AFP"),
     ("TAIWAN · AUSTRALIA", "DOUBLE ELECTION DAY", "11",
      "Taiwan: KMT 11 of 22; nuclear vote passes 7.4m–4.6m. Victoria: Coalition ends 12 years of Labor. (CEC/ABC)",
-     illo_election),
+     illo_election, "ASIA-PACIFIC · ELECTION"),
 ]
 
 TIER2 = [
     ("GULF INTERCEPTS",
      "Coalition says Saudi defences downed a cruise missile aimed at Riyadh and three ballistic missiles; Sanaa strikes reported. (Reuters)",
-     illo_gulf),
+     illo_gulf, "MIDDLE EAST · CONFLICT · COALITION CLAIM"),
     ("UKRAINE DRONE WAR",
      "≥10 killed across Ukraine; 141 of 162 Russian drones downed. Russia CLAIMS 1,246 Ukrainian drones downed overnight. (Reuters)",
-     illo_ukraine),
+     illo_ukraine, "EASTERN EUROPE · WAR · RUSSIA CLAIM"),
     ("BLACK FRIDAY $13.1BN",
      "US online sales set a record, +11.1% on last year, beating forecasts. Spending Fri, Adobe figures out today. (Adobe)",
-     illo_blackfriday),
+     illo_blackfriday, "N. AMERICA · ECONOMY · ADOBE"),
 ]
 
 GRID = [
-    ("MACY'S 100TH", "100th parade marches at 8:30 a.m. after first-ever delay. (AP)", illo_macys),
-    ("EL NIÑO", "34 dead, 47,000 affected in Ecuador; 143 mm in Piura. (AJ)", illo_elnino),
-    ("TIRANA", "Thousands demand PM Rama resign; ministry: 30 injured. (Reuters)", illo_tirana),
-    ("CHESS 2–2", "Gukesh–Sindarov draw in 34 moves; match 2–2. (Chess.com)", illo_chess),
-    ("UNITED 0–4", "First win at Old Trafford since 1937; United 19th. (Reuters)", illo_football),
-    ("CYGNUS XL", "Falcon 9 + Cygnus XL roll out; launch Sun 10:47 a.m. EST. (NASA)", illo_space),
-    ("ISRAEL TALKS", "Netanyahu offers Eisenkot first turn as rotating PM. (AFP)", illo_israel),
-    ("GAZA CLINIC", "MSF: two staff killed in Gaza clinic strike; IDF disputes. (MSF)", illo_gaza),
-    ("SHIP SEIZED", "Six armed men board MV Marsa Virgo; crew safe. (AFP)", illo_ship),
-    ("KAMCHATKA", "M6.7 quake 13:15 UTC near Yelizovo; no major damage. (USGS)", illo_kamchatka),
+    ("MACY'S 100TH", "100th parade at 8:30 a.m.; first-ever delay. (AP)", illo_macys, "CULTURE"),
+    ("EL NIÑO", "34 dead in Ecuador, 47,000 hit; 143 mm Piura. (AJ)", illo_elnino, "DISASTER"),
+    ("TIRANA", "Thousands demand Rama resign; 30 injured. (Reuters)", illo_tirana, "POLITICS"),
+    ("CHESS 2–2", "Gukesh–Sindarov draw, 34 moves; 2–2. (Chess.com)", illo_chess, "SPORT"),
+    ("UNITED 0–4", "First Old Trafford win since 1937; United 19th. (Reuters)", illo_football, "SPORT"),
+    ("CYGNUS XL", "Falcon 9 + Cygnus XL roll out; Sun 10:47 EST. (NASA)", illo_space, "SPACE"),
+    ("ISRAEL TALKS", "Netanyahu offers Eisenkot first rotating-PM turn. (AFP)", illo_israel, "POLITICS"),
+    ("GAZA CLINIC", "MSF: two staff killed in Gaza clinic; IDF disputes. (MSF)", illo_gaza, "CONFLICT"),
+    ("SHIP SEIZED", "Six armed men board MV Marsa Virgo; crew safe. (AFP)", illo_ship, "SECURITY"),
+    ("KAMCHATKA", "M6.7, 13:15 UTC, Yelizovo; no major damage. (USGS)", illo_kamchatka, "DISASTER"),
 ]
 
 WIRE = [
@@ -489,8 +531,21 @@ WIRE = [
 DATE_CHECK = ("DATE CHECK — 28 November 2026 = Saturday ✓. Every story happened or was "
               "first reported on Sat 28 Nov 2026 (any time zone). Earlier-day items appear only "
               "because first reported 28 Nov: Black Friday spending 27 Nov → Adobe figures 28 Nov; "
-              "MSF Gaza strike night 27 Nov → statement 28 Nov; S&P France outlook 27 Nov → "
-              "reported 28 Nov; United Fidelity closure 27 Nov → receivership coverage 28 Nov.")
+              "MSF Gaza strike 27 Nov → statement 28 Nov; S&P France 27 Nov → reported 28 Nov; "
+              "United Fidelity closure 27 Nov → coverage 28 Nov.")
+
+# COMPETITIVE UPGRADE: key statistics strip — six verified numbers, each
+# traceable to a story and source in this entry (Kunar AP, drones Russia
+# claim, Taiwan CEC final, Black Friday Adobe, Ecuador AJ, Kamchatka USGS).
+# The 1,246 figure is a claim, labelled as such; nothing here is estimated.
+STATS = [
+    ("≥10", "KUNAR DEAD · AP"),
+    ("1,246", "DRONES CLAIMED · RUSSIA"),
+    ("62.0%", "TAIWAN YES · CEC FINAL"),
+    ("$13.1B", "BLACK FRIDAY · ADOBE"),
+    ("34", "ECUADOR DEAD · AJ"),
+    ("M6.7", "KAMCHATKA · USGS"),
+]
 
 SOURCES = ("SOURCES: AP · AFP · Reuters · CEC · CNA · ABC · Adobe · NASA · MSF · USGS · FDIC · "
            "S&P · ECDC · Medindia · Formula1.com · Chess.com · The Times · TBS News · Arab News · "
@@ -519,68 +574,92 @@ def build():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
 
-    # ---------------------------------------------------------------- masthead 0-88
+    # ---------------------------------------------------------------- masthead 0-62
+    # COMPETITIVE UPGRADE: compact masthead (title 34px, one combined date
+    # line) so a key-statistics strip fits below it without touching the
+    # six-section structure.
     d.rectangle([0, 0, W, 5], fill=INK)
-    center(d, W / 2, 10, "THE WORLD IN ONE DAY", font(40, True))
-    center(d, W / 2, 52, "SATURDAY, 28 NOVEMBER 2026", font(18, True), RED)
-    center(d, W / 2, 72, "36 STORIES · 11 REGIONS · 00:00–24:00 UTC", font(15, True))
-    d.line([16, 88, W - 16, 88], fill=INK, width=2)
+    center(d, W / 2, 8, "THE WORLD IN ONE DAY", font(34, True))
+    _date = "SATURDAY, 28 NOVEMBER 2026"
+    _rest = " · 36 STORIES · 11 REGIONS · 00:00–24:00 UTC"
+    _dw = d.textlength(_date, font=font(14, True))
+    _rw = d.textlength(_rest, font=font(14, True))
+    _x0 = (W - _dw - _rw) / 2
+    d.text((_x0, 42), _date, font=font(14, True), fill=RED)
+    d.text((_x0 + _dw, 42), _rest, font=font(14, True), fill=INK)
+    d.line([16, 62, W - 16, 62], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- lead trio 88-264
-    lead_y, lead_h = 94, 164
+    # ---------------------------------------------------------------- stats strip 62-100
+    # Six verified numbers, each labelled with its story and source.
+    # Cell dividers are light grey; numbers navy, labels red.
+    for i, (num, lab) in enumerate(STATS):
+        cx = 16 + (i + 0.5) * 992 / 6
+        center(d, cx, 66, num, font(17, True))
+        center(d, cx, 86, lab, font(9, True), RED)
+        if i:
+            _dx = 16 + i * 992 / 6
+            d.line([_dx, 66, _dx, 96], fill=(180, 180, 180), width=1)
+    d.line([16, 100, W - 16, 100], fill=INK, width=2)
+
+    # ---------------------------------------------------------------- lead trio 106-262
+    lead_y, lead_h = 106, 156
     lead_xs = [16, 350, 684]
-    for (kicker, title, big, deck, illo), lx in zip(LEADS, lead_xs):
+    for (kicker, title, big, deck, illo, tag), lx in zip(LEADS, lead_xs):
         d.rectangle([lx, lead_y, lx + 324, lead_y + lead_h], fill=CARD, outline=INK, width=1)
-        illo(d, lx + 1, lead_y + 1, 322, 70)
+        illo(d, lx + 1, lead_y + 1, 322, 62)
         # big number badge
         d.rectangle([lx + 8, lead_y + 8, lx + 76, lead_y + 42], fill=WHITE, outline=INK, width=1)
         center(d, lx + 42, lead_y + 12, big, font(24, True))
-        d.text((lx + 10, lead_y + 76), kicker, font=font(11, True), fill=RED)
-        d.text((lx + 10, lead_y + 90), title, font=font(22, True), fill=INK)
-        draw_wrapped(d, lx + 10, lead_y + 114, deck, font(15), 304, lh=15, max_lines=3)
-    d.line([16, 264, W - 16, 264], fill=INK, width=1)
+        d.text((lx + 10, lead_y + 70), kicker, font=font(11, True), fill=RED)
+        _tw = d.textlength(tag, font=font(11, True))
+        d.text((lx + 314 - _tw, lead_y + 70), tag, font=font(11, True), fill=RED)
+        d.text((lx + 10, lead_y + 86), title, font=font(22, True), fill=INK)
+        draw_wrapped(d, lx + 10, lead_y + 110, deck, font(15), 304, lh=15, max_lines=3)
+    d.line([16, 262, W - 16, 262], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- tier 2 264-452
-    tier_rows = [264, 328, 392]
-    for (title, deck, illo), ty in zip(TIER2, tier_rows):
+    # ---------------------------------------------------------------- tier 2 268-456
+    tier_rows = [268, 332, 396]
+    for (title, deck, illo, tag), ty in zip(TIER2, tier_rows):
         d.rectangle([16, ty, W - 16, ty + 60], fill=CARD, outline=INK, width=1)
         illo(d, 17, ty + 1, 76, 58)
         d.text((100, ty + 4), title, font=font(22, True), fill=INK)
+        _tw = d.textlength(tag, font=font(11, True))
+        d.text((W - 26 - _tw, ty + 10), tag, font=font(11, True), fill=RED)
         draw_wrapped(d, 100, ty + 30, deck, font(15), 900, lh=15, max_lines=2)
-    d.line([16, 452, W - 16, 452], fill=INK, width=1)
+    d.line([16, 456, W - 16, 456], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- grid 454-654
+    # ---------------------------------------------------------------- grid 462-660
     grid_xs = [16, 216, 416, 616, 816]
-    grid_rows = [454, 552]
-    for i, (title, deck, illo) in enumerate(GRID):
+    grid_rows = [462, 560]
+    for i, (title, deck, illo, topic) in enumerate(GRID):
         gx = grid_xs[i % 5]
         gy = grid_rows[i // 5]
         d.rectangle([gx, gy, gx + 192, gy + 98], fill=CARD, outline=INK, width=1)
         illo(d, gx + 1, gy + 1, 190, 30)
         d.text((gx + 8, gy + 34), title, font=font(22, True), fill=INK)
-        draw_wrapped(d, gx + 8, gy + 56, deck, font(15), 176, lh=14, max_lines=3)
-    d.line([16, 654, W - 16, 654], fill=INK, width=1)
+        draw_wrapped_prefix(d, gx + 8, gy + 56, topic, deck, font(14), 176, lh=13, max_lines=3)
+    d.line([16, 660, W - 16, 660], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- world wire 654-834
-    # MICRO-REFINEMENT: wire at 14px bold, 16px line height, from y 674 —
-    # larger and airier; two longest lines shortened so nothing overflows
-    # its column (measured: 458px / 470px of 492px).
-    d.text((16, 660), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
+    # ---------------------------------------------------------------- world wire 668-840
+    # Wire at 14px bold, 16px line height, from y 680 — larger and airier;
+    # two longest lines shortened so nothing overflows its column
+    # (measured: 458px / 470px of 492px).
+    d.text((16, 668), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
     wf = font(14, True)
     for i, line in enumerate(WIRE):
         col = 0 if i < 10 else 1
         row = i % 10
         wx = 16 if col == 0 else 516
-        wy = 674 + row * 16
+        wy = 680 + row * 16
         d.text((wx, wy), "%d. %s" % (17 + i, line), font=wf, fill=INK)
-    d.line([16, 834, W - 16, 834], fill=INK, width=1)
+    d.line([16, 840, W - 16, 840], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- footer 834-1024
-    center(d, W / 2, 838, "WHERE IT HAPPENED — PINS MATCH STORY NUMBERS ABOVE · 36 STORIES · 11 REGIONS", font(13, True))
-    center(d, W / 2, 852,
+    # ---------------------------------------------------------------- footer 840-1024
+    center(d, W / 2, 844, "WHERE IT HAPPENED — PINS MATCH STORY NUMBERS ABOVE · 36 STORIES · 11 REGIONS", font(13, True))
+    center(d, W / 2, 858,
            "CENTRAL ASIA · SE ASIA · EAST ASIA · OCEANIA · MIDDLE EAST · E. EUROPE · "
            "W. EUROPE · N. AMERICA · S. AMERICA · AFRICA · N. ASIA", font(10))
-    mx, my, mw, mh = 16, 864, 992, 64
+    mx, my, mw, mh = 16, 870, 992, 64
     d.rectangle([mx, my, mx + mw, my + mh], fill=(233, 240, 235), outline=INK, width=1)
     for poly in CONTINENTS:
         pts = [map_xy(mx, my, mw, mh, lon, lat) for lon, lat in poly]
@@ -591,7 +670,7 @@ def build():
         center(d, px, py - 5, str(num), font(9, True), WHITE)
 
     # timeline strip
-    tl_y = 942
+    tl_y = 948
     d.line([16, tl_y, W - 16, tl_y], fill=INK, width=1)
     for hh in (0, 6, 12, 18, 24):
         tx = 16 + hh / 24 * 992
@@ -613,8 +692,8 @@ def build():
             d.text((lx, tl_y + 4), lab, font=font(8), fill=INK)
 
     # date check + sources
-    draw_wrapped(d, 16, 958, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
-    draw_wrapped(d, 16, 994, SOURCES, font(10), 992, lh=10, max_lines=2)
+    draw_wrapped(d, 16, 962, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
+    draw_wrapped(d, 16, 998, SOURCES, font(10), 992, lh=10, max_lines=2)
 
     img.save(OUT, optimize=True)
     data = open(OUT, "rb").read()
