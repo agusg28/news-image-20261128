@@ -66,8 +66,8 @@ darker than the ivory paper) so the 20-line block reads as scannable
 stripes; all 20 stories, text and sources unchanged. Six-section structure,
 36 stories, 11 regions, masthead, stats strip, tags and illustrations all
 untouched. Entry.png 219,973 byte sha 3560cd3b, deterministic, main.py 2× to
-/output/entry.png identical sha, remote HEAD b1582716, kit check 14 passed /
-0 failed, thinking_reproduces 98.0%. NOT SUBMITTED — waiting for the user's
+/output/entry.png identical sha, remote HEAD bdf3b295 (entry b1582716), kit check 14 passed /
+0 failed, thinking_reproduces 98.1%, 25 usage records, bundle sha 293748fd. NOT SUBMITTED — waiting for the user's
 word.
 
 ## Build
