@@ -178,15 +178,21 @@ def illo_blackfriday(d, x, y, w, h):
 
 def illo_macys(d, x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=SKY)
-    # balloon: orange ellipse + basket
-    d.ellipse([x + w * 0.25, y + 2, x + w * 0.75, y + h * 0.62], fill=ORANGE)
-    d.ellipse([x + w * 0.40, y + 2, x + w * 0.60, y + h * 0.62], fill=(255, 200, 90))
-    d.line([x + w * 0.38, y + h * 0.60, x + w * 0.44, y + h * 0.85], fill=INK, width=2)
-    d.line([x + w * 0.62, y + h * 0.60, x + w * 0.56, y + h * 0.85], fill=INK, width=2)
-    d.rectangle([x + w * 0.42, y + h * 0.82, x + w * 0.58, y + h * 0.98], fill=(120, 72, 20))
+    # turkey balloon: body, head, tail feathers, tethers + handlers
+    cx, cy = x + w * 0.45, y + h * 0.48
+    for dx, dy in ((-30, -6), (-32, 0), (-30, 6)):
+        d.line([cx - 20, cy, cx + dx, cy + dy], fill=(165, 90, 30), width=3)
+    d.ellipse([cx - 26, cy - 10, cx + 26, cy + 10], fill=(165, 90, 30))
+    d.ellipse([cx + 20, cy - 13, cx + 36, cy + 3], fill=(165, 90, 30))
+    d.polygon([(cx + 36, cy - 8), (cx + 46, cy - 4), (cx + 36, cy - 2)], fill=GOLD)
+    d.ellipse([cx + 26, cy - 10, cx + 30, cy - 6], fill=WHITE)
+    d.line([cx - 10, cy + 8, cx - 16, y + h - 4], fill=INK, width=2)
+    d.line([cx + 10, cy + 8, cx + 16, y + h - 4], fill=INK, width=2)
+    d.ellipse([cx - 20, y + h - 8, cx - 12, y + h], fill=INK)
+    d.ellipse([cx + 12, y + h - 8, cx + 20, y + h], fill=INK)
     # clouds
-    for cx in (0.08, 0.78):
-        d.ellipse([x + w * cx, y + h * 0.70, x + w * cx + 22, y + h * 0.82], fill=WHITE)
+    for cxx in (0.06, 0.80):
+        d.ellipse([x + w * cxx, y + h * 0.68, x + w * cxx + 20, y + h * 0.80], fill=WHITE)
 
 
 def illo_elnino(d, x, y, w, h):
@@ -204,13 +210,16 @@ def illo_elnino(d, x, y, w, h):
 
 def illo_tirana(d, x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=SAND)
+    # placards on sticks
+    for sx in (0.12, 0.42, 0.72):
+        px = x + w * sx
+        d.line([px + 17, y + h * 0.42, px + 17, y + h * 0.62], fill=INK, width=2)
+        d.rectangle([px, y + h * 0.08, px + 34, y + h * 0.42], fill=WHITE, outline=RED, width=2)
     # crowd of heads
     for i in range(7):
-        cx = x + 14 + i * 24
-        d.ellipse([cx, y + h * 0.45, cx + 16, y + h * 0.45 + 16], fill=(90, 60, 40))
-        d.rectangle([cx - 2, y + h * 0.45 + 16, cx + 18, y + h], fill=INK if i % 2 else RED)
-    # banner (plain: text would not fit the 30px strip)
-    d.rectangle([x + w * 0.15, y + h * 0.12, x + w * 0.85, y + h * 0.32], fill=WHITE, outline=RED)
+        cx = x + 12 + i * 25
+        d.ellipse([cx, y + h * 0.55, cx + 13, y + h * 0.55 + 13], fill=(90, 60, 40))
+        d.rectangle([cx - 2, y + h * 0.55 + 13, cx + 15, y + h], fill=INK if i % 2 else RED)
 
 
 def illo_chess(d, x, y, w, h):
@@ -362,7 +371,7 @@ LEADS = [
      "Blast beside a school in Asadabad kills ≥10 students, wounds ~110, most of them children. (AP)",
      illo_kunar),
     ("MYANMAR", "MYANMAR STRIKES", "30+",
-     "Junta jets hit a wedding venue, school, monastery, market and IDP camp. Wedding ~20 dead; school toll ≥30. (AFP)",
+     "Junta jets hit wedding venue, school, monastery, market, IDP camp. Wedding ~20 dead; school ≥30 (26 Nov). (AFP)",
      illo_myanmar),
     ("TAIWAN · AUSTRALIA", "DOUBLE ELECTION DAY", "11",
      "Taiwan: KMT 11 of 22; nuclear vote passes 7.4m–4.6m. Victoria: Coalition ends 12 years of Labor. (CEC/ABC)",
@@ -395,17 +404,17 @@ GRID = [
 ]
 
 WIRE = [
-    "United Fidelity Bank ($6B) fails — biggest since Apr 2024 (FDIC)",
+    "United Fidelity ($6B) fails — biggest since Apr 2024 (FDIC)",
     "S&P cuts France outlook to negative, A+ affirmed (S&P)",
     "Ebola in DR Congo passes 12,000 cases (ECDC)",
-    "14 dead on migrant boat off Spain's Canary Islands (Reuters)",
-    "UK DWP confirms cyberattack; benefits portals offline (Reuters)",
-    "F1: Russell takes Qatar pole, Mercedes lock out row one (F1)",
-    "Ohio State 45, Michigan 0 — most lopsided rivalry win (AP)",
+    "14 dead on migrant boat off Canary Islands (Reuters)",
+    "UK DWP confirms cyberattack; portals offline (Reuters)",
+    "F1: Russell takes Qatar pole, Mercedes 1–2 (F1)",
+    "Ohio State 45, Michigan 0 — most lopsided win (AP)",
     "All Blacks beat England 26–8 in Nations final (Times)",
     "Wales rout Japan 40–10 to end autumn on a high (Times)",
     "Brent crude ends week near $95, first weekly gain (Reuters)",
-    "NJ ends storm emergency, effective 3 p.m. Saturday (Gov.)",
+    "NJ ends storm emergency, effective 3 p.m. Sat (Gov.)",
     "Mecca pact allies vow faster defence aid for Saudi (TBS)",
     "Lula defends finance pick Trabuco on live TV (GloboNews)",
     "Spain votes Sunday; PP leads, needs Vox for majority (UPI)",
@@ -428,11 +437,11 @@ SOURCES = ("SOURCES: AP · AFP · Reuters · CEC · CNA · ABC · Adobe · NASA 
            "GloboNews · UPI · UN News · NJ Governor's Office")
 
 TIMELINE = [
-    ("03:27", "Gulf intercept", 3, 27),
+    ("", "Gulf intercepts", 3, 27),
     ("05:30", "Kunar blast", 5, 30),
     ("13:15", "Kamchatka quake", 13, 15),
     ("13:30", "Macy's parade", 13, 30),
-    ("19:01", "DWP confirms attack", 19, 1),
+    ("", "DWP confirms attack", 19, 1),
     ("20:00", "NJ emergency ends", 20, 0),
 ]
 
@@ -476,35 +485,35 @@ def build():
         draw_wrapped(d, 100, ty + 30, deck, font(15), 900, lh=15, max_lines=2)
     d.line([16, 452, W - 16, 452], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- grid 452-660
+    # ---------------------------------------------------------------- grid 454-654
     grid_xs = [16, 216, 416, 616, 816]
-    grid_rows = [452, 558]
+    grid_rows = [454, 552]
     for i, (title, deck, illo) in enumerate(GRID):
         gx = grid_xs[i % 5]
         gy = grid_rows[i // 5]
-        d.rectangle([gx, gy, gx + 192, gy + 102], fill=CARD, outline=INK, width=1)
+        d.rectangle([gx, gy, gx + 192, gy + 98], fill=CARD, outline=INK, width=1)
         illo(d, gx + 1, gy + 1, 190, 30)
         d.text((gx + 8, gy + 34), title, font=font(22, True), fill=INK)
-        draw_wrapped(d, gx + 8, gy + 60, deck, font(15), 176, lh=14, max_lines=3)
-    d.line([16, 660, W - 16, 660], fill=INK, width=1)
+        draw_wrapped(d, gx + 8, gy + 56, deck, font(15), 176, lh=14, max_lines=3)
+    d.line([16, 654, W - 16, 654], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- world wire 660-824
-    d.text((16, 666), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
-    wf = font(12)
+    # ---------------------------------------------------------------- world wire 654-834
+    d.text((16, 660), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
+    wf = font(13, True)
     for i, line in enumerate(WIRE):
         col = 0 if i < 10 else 1
         row = i % 10
         wx = 16 if col == 0 else 516
-        wy = 686 + row * 14
+        wy = 680 + row * 15
         d.text((wx, wy), "%d. %s" % (17 + i, line), font=wf, fill=INK)
-    d.line([16, 824, W - 16, 824], fill=INK, width=1)
+    d.line([16, 834, W - 16, 834], fill=INK, width=1)
 
-    # ---------------------------------------------------------------- footer 824-1024
-    center(d, W / 2, 826, "WHERE IT HAPPENED — 36 STORIES · 11 REGIONS", font(13, True))
-    center(d, W / 2, 840,
+    # ---------------------------------------------------------------- footer 834-1024
+    center(d, W / 2, 838, "WHERE IT HAPPENED — 36 STORIES · 11 REGIONS", font(13, True))
+    center(d, W / 2, 852,
            "CENTRAL ASIA · SE ASIA · EAST ASIA · OCEANIA · MIDDLE EAST · E. EUROPE · "
            "W. EUROPE · N. AMERICA · S. AMERICA · AFRICA · N. ASIA", font(10))
-    mx, my, mw, mh = 16, 852, 992, 76
+    mx, my, mw, mh = 16, 864, 992, 64
     d.rectangle([mx, my, mx + mw, my + mh], fill=(233, 240, 235), outline=INK, width=1)
     for poly in CONTINENTS:
         pts = [map_xy(mx, my, mw, mh, lon, lat) for lon, lat in poly]
@@ -525,7 +534,7 @@ def build():
     for i, (label, name, hh, mm) in enumerate(TIMELINE):
         tx = 16 + (hh + mm / 60) / 24 * 992
         d.ellipse([tx - 3, tl_y - 3, tx + 3, tl_y + 3], fill=RED)
-        lab = "%s %s" % (label, name)
+        lab = (label + " " + name).strip()
         lw = d.textlength(lab, font=font(8, True))
         lx = min(max(tx - lw / 2, 16), W - 16 - lw)
         if i % 2 == 0:
@@ -534,8 +543,8 @@ def build():
             d.text((lx, tl_y + 4), lab, font=font(8), fill=INK)
 
     # date check + sources
-    draw_wrapped(d, 16, 956, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
-    draw_wrapped(d, 16, 992, SOURCES, font(10), 992, lh=10, max_lines=2)
+    draw_wrapped(d, 16, 958, DATE_CHECK, font(11), 992, lh=11, max_lines=3)
+    draw_wrapped(d, 16, 994, SOURCES, font(10), 992, lh=10, max_lines=2)
 
     img.save(OUT, optimize=True)
     data = open(OUT, "rb").read()
