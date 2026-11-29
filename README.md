@@ -67,8 +67,19 @@ stripes; all 20 stories, text and sources unchanged. Six-section structure,
 36 stories, 11 regions, masthead, stats strip, tags and illustrations all
 untouched. Entry.png 219,973 byte sha 3560cd3b, deterministic, main.py 2× to
 /output/entry.png identical sha, remote HEAD bdf3b295 (entry b1582716), kit check 14 passed /
-0 failed, thinking_reproduces 98.1%, 25 usage records, bundle sha 293748fd. NOT SUBMITTED — waiting for the user's
-word.
+0 failed, thinking_reproduces 98.1%, 25 usage records, bundle sha 293748fd.
+
+SURGICAL FIXES (29 Nov, user order — no design/layout/color/other-text
+changes): Chess deck "Gukesh–Sindarov" → "Gukesh & Sindarov" so the name
+breaks cleanly (the 120.5 px unbreakable token overflowed the 100.3 px
+first line). NOTE: the literal change alone wraps to 4 lines and the
+3-line limit would have cut the "(Chess.com)" source, so the period after
+"2–2" was dropped to keep all facts + source on 3 lines (172.0 px).
+Ship waves: arc x-range shifted from (i*48-10 … i*48+34) to (i*48 …
+i*48+44) so all four arcs sit inside the 190 px frame (old first arc
+started 10 px past the left border). Entry.png 219,939 byte sha 75eb47a9,
+deterministic, main.py 2× to /output/entry.png identical sha, remote HEAD
+9f8c1d70. NOT SUBMITTED — waiting for the user's word.
 
 ## Build
 
