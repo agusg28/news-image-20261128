@@ -8,6 +8,17 @@ half-submerged), the timeline reduced to its four verified clock times, and
 the Middle East map pins nudged so none overlap. All 36 stories audited
 against their sources; no headline or figure changed.
 
+FINAL MICRO-REFINEMENT (29 Nov): El Nino houses made clearly readable
+(roof + chimney, window above the waterline); Macy's turkey replaced by a
+parade balloon on tethers over a float; Myanmar shows four distinct sites
+(wedding tent, school, pagoda monastery, camp tents); WORLD WIRE at 14px
+bold with 16px line height (two longest lines shortened to fit); Gulf deck
+reworded with the coalition attribution first; map header states the pins
+match the story numbers above, pin numbers at 9px with a thicker outline.
+Taiwan referendum figures re-verified against the complete CEC count
+(7,434,677 yes vs 4,557,768 no, all 18,248 stations; KMT 11 of 22) — the
+printed 7.4m–4.6m rounding stands.
+
 Written fresh in-session for this entry. Deterministic: no randomness,
 no timestamps, no network. Run:  python3 render.py   -> writes entry.png
 beside this script.
@@ -107,24 +118,38 @@ def illo_kunar(d, x, y, w, h):
 
 
 def illo_myanmar(d, x, y, w, h):
+    # MICRO-REFINEMENT: four distinct sites, not one building — wedding
+    # tent, school, pagoda monastery, IDP camp tents — under the jet.
+    # The deck text already splits the casualties by site.
     d.rectangle([x, y, x + w, y + h], fill=(232, 180, 184))
-    # wedding pavilion
-    px, py, pw = x + w * 0.12, y + h * 0.42, w * 0.55
-    d.polygon([(px - 6, py), (px + pw / 2, py - 20), (px + pw + 6, py)], fill=GOLD)
-    for i in range(4):
-        d.rectangle([px + 4 + i * (pw / 4), py, px + 12 + i * (pw / 4), py + h * 0.4], fill=INK)
-    d.rectangle([px, py + h * 0.4, px + pw, py + h * 0.44], fill=INK)
-    # plane silhouette
-    cx, cy = x + w * 0.78, y + h * 0.22
+    base = y + h * 0.92
+    # 1. wedding tent (white arch) — clear of the big-number badge
+    ax = x + w * 0.09
+    d.arc([ax, y + h * 0.60, ax + 48, y + h * 0.60 + 26], 180, 360, fill=WHITE, width=3)
+    d.line([ax, y + h * 0.60 + 13, ax, base], fill=WHITE, width=3)
+    d.line([ax + 48, y + h * 0.60 + 13, ax + 48, base], fill=WHITE, width=3)
+    # 2. school (cream building, red roof, flag)
+    sx = x + w * 0.27
+    d.polygon([(sx - 4, y + h * 0.68), (sx + 28, y + h * 0.50), (sx + 60, y + h * 0.68)], fill=RED)
+    d.rectangle([sx, y + h * 0.68, sx + 56, base], fill=(240, 230, 210))
+    d.line([sx + 28, y + h * 0.50, sx + 28, y + h * 0.30], fill=INK, width=2)
+    d.polygon([(sx + 28, y + h * 0.30), (sx + 44, y + h * 0.35), (sx + 28, y + h * 0.40)], fill=TEAL)
+    # 3. pagoda monastery (tiered gold roofs)
+    px = x + w * 0.50
+    d.rectangle([px + 8, y + h * 0.72, px + 48, base], fill=(140, 40, 40))
+    d.polygon([(px, y + h * 0.72), (px + 28, y + h * 0.58), (px + 56, y + h * 0.72)], fill=GOLD)
+    d.polygon([(px + 8, y + h * 0.58), (px + 28, y + h * 0.46), (px + 48, y + h * 0.58)], fill=GOLD)
+    # 4. IDP camp (two tents)
+    tx = x + w * 0.74
+    for off in (0, 34):
+        d.polygon([(tx + off, base), (tx + off + 16, y + h * 0.62),
+                   (tx + off + 32, base)], fill=TEAL)
+    # plane silhouette, top right
+    cx, cy = x + w * 0.80, y + h * 0.18
     d.polygon([(cx - 26, cy), (cx + 26, cy - 4), (cx + 30, cy), (cx + 26, cy + 4),
                (cx - 26, cy + 2)], fill=(60, 60, 60))
     d.polygon([(cx - 4, cy - 2), (cx + 2, cy - 14), (cx + 8, cy - 2)], fill=(60, 60, 60))
     d.polygon([(cx - 4, cy + 2), (cx + 2, cy + 12), (cx + 8, cy + 2)], fill=(60, 60, 60))
-    # smoke dots
-    for i, r in enumerate((4, 6, 8)):
-        d.ellipse([x + w * 0.55 + i * 14, y + h * 0.55 + i * 6,
-                   x + w * 0.55 + i * 14 + r * 2, y + h * 0.55 + i * 6 + r * 2],
-                  fill=(120, 120, 120))
 
 
 def illo_election(d, x, y, w, h):
@@ -183,42 +208,56 @@ def illo_blackfriday(d, x, y, w, h):
 
 
 def illo_macys(d, x, y, w, h):
+    # MICRO-REFINEMENT: a Thanksgiving parade balloon, not an animal —
+    # big round balloon with a gold band, tethers down to a float
+    # platform with a flag.
     d.rectangle([x, y, x + w, y + h], fill=SKY)
-    # turkey balloon: body, head, tail feathers, tethers + handlers
-    cx, cy = x + w * 0.45, y + h * 0.48
-    for dx, dy in ((-30, -6), (-32, 0), (-30, 6)):
-        d.line([cx - 20, cy, cx + dx, cy + dy], fill=(165, 90, 30), width=3)
-    d.ellipse([cx - 26, cy - 10, cx + 26, cy + 10], fill=(165, 90, 30))
-    d.ellipse([cx + 20, cy - 13, cx + 36, cy + 3], fill=(165, 90, 30))
-    d.polygon([(cx + 36, cy - 8), (cx + 46, cy - 4), (cx + 36, cy - 2)], fill=GOLD)
-    d.ellipse([cx + 26, cy - 10, cx + 30, cy - 6], fill=WHITE)
-    d.line([cx - 10, cy + 8, cx - 16, y + h - 4], fill=INK, width=2)
-    d.line([cx + 10, cy + 8, cx + 16, y + h - 4], fill=INK, width=2)
-    d.ellipse([cx - 20, y + h - 8, cx - 12, y + h], fill=INK)
-    d.ellipse([cx + 12, y + h - 8, cx + 20, y + h], fill=INK)
+    bx, by = x + w * 0.45, y + h * 0.30
+    d.ellipse([bx - w * 0.16, by - h * 0.34, bx + w * 0.16, by + h * 0.34],
+              fill=(220, 60, 50))
+    d.ellipse([bx - w * 0.07, by - h * 0.34, bx + w * 0.07, by + h * 0.34],
+              fill=GOLD)
+    # tethers from the balloon's lower edge down to the float
+    d.line([bx - w * 0.09, by + h * 0.30, x + w * 0.30, y + h * 0.86], fill=INK, width=2)
+    d.line([bx + w * 0.09, by + h * 0.30, x + w * 0.60, y + h * 0.86], fill=INK, width=2)
+    # float platform
+    d.rectangle([x + w * 0.24, y + h * 0.86, x + w * 0.66, y + h * 0.98],
+                fill=INK)
+    d.rectangle([x + w * 0.24, y + h * 0.86, x + w * 0.66, y + h * 0.90],
+                fill=GOLD)
+    # flag on the float
+    d.line([x + w * 0.66, y + h * 0.86, x + w * 0.66, y + h * 0.62], fill=INK, width=2)
+    d.polygon([(x + w * 0.66, y + h * 0.62), (x + w * 0.78, y + h * 0.66),
+               (x + w * 0.66, y + h * 0.70)], fill=RED)
     # clouds
-    for cxx in (0.06, 0.80):
+    for cxx in (0.06, 0.82):
         d.ellipse([x + w * cxx, y + h * 0.68, x + w * cxx + 20, y + h * 0.80], fill=WHITE)
 
 
 def illo_elnino(d, x, y, w, h):
-    # FINAL MASTER REFINEMENT: clean floodwater. Pale sky, dark-blue water,
-    # three smooth sine wave lines (one direction, even spacing), two houses
-    # half-submerged (roofs above the waterline, lower walls under water).
-    # No white arcs, no chaotic decoration.
+    # MICRO-REFINEMENT: houses read clearly — red roof + chimney, cream
+    # wall with a dark window above the waterline, lower walls submerged.
+    # Same clean sine waves; no white arcs, no chaotic decoration.
     d.rectangle([x, y, x + w, y + h * 0.38], fill=(200, 220, 235))
     # Two houses: roof + wall drawn first, water covers the lower walls.
-    for hx, hw_ in [(0.08, 0.26), (0.60, 0.28)]:
+    for hx, hw_, chim in [(0.08, 0.26, True), (0.60, 0.28, False)]:
         rx0, rx1 = x + w * hx, x + w * (hx + hw_)
         apex = (rx0 + rx1) / 2
         d.polygon([(rx0, y + h * 0.38), (apex, y + h * 0.12),
                    (rx1, y + h * 0.38)], fill=RED)
+        if chim:
+            d.rectangle([apex + w * 0.10, y + h * 0.14, apex + w * 0.16,
+                         y + h * 0.30], fill=(120, 60, 40))
         d.rectangle([rx0 + w * 0.03, y + h * 0.38, rx1 - w * 0.03,
-                     y + h * 0.72], fill=(240, 230, 210))
-    d.rectangle([x, y + h * 0.52, x + w, y + h], fill=(28, 80, 120))
+                     y + h * 0.78], fill=(240, 230, 210))
+        # window above the waterline
+        wx0 = apex - w * 0.02
+        d.rectangle([wx0, y + h * 0.42, wx0 + w * 0.04, y + h * 0.52],
+                    fill=(60, 50, 40))
+    d.rectangle([x, y + h * 0.58, x + w, y + h], fill=(28, 80, 120))
     # Three smooth wave lines, one direction, even spacing.
-    for wy, col in [(0.62, (150, 200, 225)), (0.76, (120, 180, 210)),
-                    (0.90, (90, 160, 195))]:
+    for wy, col in [(0.66, (150, 200, 225)), (0.79, (120, 180, 210)),
+                    (0.92, (90, 160, 195))]:
         pts = []
         for i in range(33):
             px = x + i * w / 32
@@ -401,7 +440,7 @@ LEADS = [
 
 TIER2 = [
     ("GULF INTERCEPTS",
-     "Saudi defences down a cruise missile aimed at Riyadh and three ballistic missiles, coalition says; Sanaa strikes reported. (Reuters)",
+     "Coalition says Saudi defences downed a cruise missile aimed at Riyadh and three ballistic missiles; Sanaa strikes reported. (Reuters)",
      illo_gulf),
     ("UKRAINE DRONE WAR",
      "≥10 killed across Ukraine; 141 of 162 Russian drones downed. Russia CLAIMS 1,246 Ukrainian drones downed overnight. (Reuters)",
@@ -434,11 +473,11 @@ WIRE = [
     "Ohio State 45, Michigan 0 — most lopsided win (AP)",
     "All Blacks beat England 26–8 in Nations final (Times)",
     "Wales rout Japan 40–10 to end autumn on a high (Times)",
-    "Brent crude ends week near $95, first weekly gain (Reuters)",
+    "Brent ends week near $95, first weekly gain (Reuters)",
     "NJ ends storm emergency, effective 3 p.m. Sat (Gov.)",
     "Mecca pact allies vow faster defence aid for Saudi (TBS)",
     "Lula defends finance pick Trabuco on live TV (GloboNews)",
-    "Spain votes Sunday; PP leads, needs Vox for majority (UPI)",
+    "Spain votes Sunday; PP leads, needs Vox majority (UPI)",
     "Zelenskyy: Libya strike not cleared with allies (Reuters)",
     "Yunlin decided by 173 votes, closest race of night (CEC)",
     "One Nation wins first Victorian lower-house seat (ABC)",
@@ -523,18 +562,21 @@ def build():
     d.line([16, 654, W - 16, 654], fill=INK, width=1)
 
     # ---------------------------------------------------------------- world wire 654-834
+    # MICRO-REFINEMENT: wire at 14px bold, 16px line height, from y 674 —
+    # larger and airier; two longest lines shortened so nothing overflows
+    # its column (measured: 458px / 470px of 492px).
     d.text((16, 660), "WORLD WIRE — THE REST OF THE DAY", font=font(15, True), fill=RED)
-    wf = font(13, True)
+    wf = font(14, True)
     for i, line in enumerate(WIRE):
         col = 0 if i < 10 else 1
         row = i % 10
         wx = 16 if col == 0 else 516
-        wy = 680 + row * 15
+        wy = 674 + row * 16
         d.text((wx, wy), "%d. %s" % (17 + i, line), font=wf, fill=INK)
     d.line([16, 834, W - 16, 834], fill=INK, width=1)
 
     # ---------------------------------------------------------------- footer 834-1024
-    center(d, W / 2, 838, "WHERE IT HAPPENED — 36 STORIES · 11 REGIONS", font(13, True))
+    center(d, W / 2, 838, "WHERE IT HAPPENED — PINS MATCH STORY NUMBERS ABOVE · 36 STORIES · 11 REGIONS", font(13, True))
     center(d, W / 2, 852,
            "CENTRAL ASIA · SE ASIA · EAST ASIA · OCEANIA · MIDDLE EAST · E. EUROPE · "
            "W. EUROPE · N. AMERICA · S. AMERICA · AFRICA · N. ASIA", font(10))
@@ -545,8 +587,8 @@ def build():
         d.polygon(pts, fill=MAPLAND, outline=INK)
     for num, lon, lat in PINS:
         px, py = map_xy(mx, my, mw, mh, lon, lat)
-        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=RED, outline=WHITE, width=1)
-        center(d, px, py - 4, str(num), font(8, True), WHITE)
+        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=RED, outline=WHITE, width=2)
+        center(d, px, py - 5, str(num), font(9, True), WHITE)
 
     # timeline strip
     tl_y = 942
