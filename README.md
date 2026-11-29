@@ -25,6 +25,17 @@ attribution, Myanmar casualty split, France outlook vs recession); no
 headline or figure changed. The 6-panel variant is kept in
 `~/workspace/makefun/news-image-20261128-6panel/` (local backup only).
 
+FINAL MICRO-REFINEMENT (29 Nov): El Niño houses made clearly readable
+(roof + chimney, window above the waterline); Macy's turkey replaced by a
+parade balloon on tethers over a float; Myanmar shows four distinct sites
+(wedding tent, school, pagoda monastery, camp tents); WORLD WIRE at 14px
+bold with 16px line height; Gulf deck reworded with the coalition
+attribution first; map header states the pins match the story numbers
+above, pin numbers at 9px with a thicker outline. Taiwan referendum
+figures re-verified against the complete CEC count (7,434,677 yes vs
+4,557,768 no, all 18,248 stations; KMT 11 of 22) — the printed 7.4m–4.6m
+rounding stands.
+
 ## Build
 
 `render.py` (Pillow, build-time only) draws `entry.png` deterministically:
