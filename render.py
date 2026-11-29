@@ -38,6 +38,16 @@ stripes; all 20 stories, text and sources unchanged. Six-section structure,
 36 stories, 11 regions, masthead, stats strip, tags and illustrations all
 untouched.
 
+SURGICAL FIXES (29 Nov, user order — no design/layout/color/other-text
+changes): Chess deck "Gukesh–Sindarov" → "Gukesh & Sindarov" so the name
+breaks cleanly (the 120.5 px unbreakable token overflowed the 100.3 px
+first line). NOTE: the literal change alone wraps to 4 lines and the
+3-line limit would have cut the "(Chess.com)" source, so the period after
+"2–2" was dropped to keep all facts + source on 3 lines (172.0 px).
+Ship waves: arc x-range shifted from (i*48-10 … i*48+34) to (i*48 …
+i*48+44) so all four arcs sit inside the 190 px frame (old first arc
+started 10 px past the left border).
+
 Written fresh in-session for this entry. Deterministic: no randomness,
 no timestamps, no network. Run:  python3 render.py   -> writes entry.png
 beside this script.
@@ -415,10 +425,11 @@ def illo_ship(d, x, y, w, h):
     for i, col in enumerate((RED, GOLD, TEAL)):
         d.rectangle([x + w * (0.18 + i * 0.22), y + h * 0.30,
                      x + w * (0.36 + i * 0.22), y + h * 0.53], fill=col)
-    # waves
+    # waves — arcs kept strictly inside the card frame: the old x-range
+    # started at x-10, spilling 10 px past the left border.
     for wy in (0.85, 0.93):
         for i in range(4):
-            d.arc([x + i * 48 - 10, y + h * wy, x + i * 48 + 34, y + h * wy + 12],
+            d.arc([x + i * 48, y + h * wy, x + i * 48 + 44, y + h * wy + 12],
                   180, 360, fill=WHITE, width=3)
 
 
@@ -516,7 +527,7 @@ GRID = [
     ("MACY'S 100TH", "100th parade at 8:30 a.m.; first-ever delay. (AP)", illo_macys, "CULTURE"),
     ("EL NIÑO", "34 dead in Ecuador, 47,000 hit; 143 mm Piura. (AJ)", illo_elnino, "DISASTER"),
     ("TIRANA", "Thousands demand Rama resign; 30 injured. (Reuters)", illo_tirana, "POLITICS"),
-    ("CHESS 2–2", "Gukesh–Sindarov draw, 34 moves; 2–2. (Chess.com)", illo_chess, "SPORT"),
+    ("CHESS 2–2", "Gukesh & Sindarov draw, 34 moves; 2–2 (Chess.com)", illo_chess, "SPORT"),
     ("UNITED 0–4", "First Old Trafford win since 1937; United 19th. (Reuters)", illo_football, "SPORT"),
     ("CYGNUS XL", "Falcon 9 + Cygnus XL roll out; Sun 10:47 EST. (NASA)", illo_space, "SPACE"),
     ("ISRAEL TALKS", "Netanyahu offers Eisenkot first rotating-PM turn. (AFP)", illo_israel, "POLITICS"),
