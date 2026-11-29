@@ -36,6 +36,18 @@ figures re-verified against the complete CEC count (7,434,677 yes vs
 4,557,768 no, all 18,248 stations; KMT 11 of 22) — the printed 7.4m–4.6m
 rounding stands.
 
+COMPETITIVE EDITORIAL UPGRADE (29 Nov): compact masthead (34px title, one
+combined date line) plus a six-stat strip below it (verified numbers with
+story + source labels; the 1,246 drones figure is labelled a Russia claim);
+region + topic + source/status tags on the 3 leads and 3 tier-2 stories
+(right-aligned on the kicker/title line); topic prefixes on the 10 grid
+decks (deck font 14px, decks shortened a few words each, all measured to
+fit 3 lines); DATE CHECK shortened. Regions follow sources.json's own
+11-region scheme (Kunar = Central Asia, ship = Middle East / Gulf of Aden).
+Six-section structure, 36 stories, 11 regions, timeline, map and El Niño
+waves all preserved; no competitor artwork or layout copied (the make.fun
+bounty page's text version exposes no ranked entry images to compare).
+
 ## Build
 
 `render.py` (Pillow, build-time only) draws `entry.png` deterministically:
